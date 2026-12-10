@@ -40,8 +40,7 @@ the `pubspec.yaml` comment beside the floor.
   `increase-if-necessary`, and the root commits no lockfile, so a PR opens only
   when a release falls outside the caret. At `0.x` every minor release does. So
   each PR is a floor decision for consumers, not a chore. The PRs stay one per
-  dependency so that each one is a single release decision. There is no
-  `github-actions` entry because the repo has no workflow. `needs-triage` is
+  dependency so that each one is a single release decision. There is no `github-actions` entry; it was left out when the repo had no workflow (see Known holes). `needs-triage` is
   applied because the repo already has that label. Two values are the
   maintainer's call, and only the maintainer can reverse them (#17 confirm,
   2026-10-26):
@@ -57,11 +56,14 @@ the `pubspec.yaml` comment beside the floor.
   line. Measured during #17: with `.github/dependabot.yml` present,
   `flutter pub publish --dry-run` listed no `.github/`.
 
+- **Publishing runs in `.github/workflows/publish.yml`, and pushing the tag is the publish command.** A pushed `v<version>` tag starts it; the version must equal `pubspec.yaml`'s. It waits for approval in the GitHub environment `pub.dev`, then runs `flutter pub publish --dry-run` and `flutter pub publish --force` on a clean checkout with an OIDC token from `dart-lang/setup-dart`. pub.dev accepts only runs started by a tag push, and only where the package's admin page enables publishing from GitHub Actions for this repository with tag pattern `v{{version}}` and requires that environment (dart.dev/tools/pub/automated-publishing, read 2026-12-10).
+
 ## Code
 
 - `pubspec.yaml` — `environment`, `version`, `dev_dependencies`
 - `.pubignore`
 - `.github/dependabot.yml`
+- `.github/workflows/publish.yml`
 - `README.md`, `CHANGELOG.md`
 - the gate commands: `flutter analyze`, `dart format`, `flutter test`,
   `flutter pub publish --dry-run`
@@ -97,3 +99,5 @@ the API, then `git tag --contains`), not recorded against a pinned revision.
 - **A Dependabot config error shows only on GitHub.** The schema check catches
   shape errors. Whether it runs at all shows only in the repo's Dependabot
   status after the merge.
+- **The publish workflow has not run yet** (added 2026-12-10). dart.dev documents only Dart packages; whether `flutter pub publish` picks up the token `setup-dart` writes shows at the first tagged release, and whether pub.dev's admin page and the `pub.dev` environment are set up shows only on pub.dev and in the repository's settings.
+- **Dependabot does not watch the publish workflow's actions.** It has no `github-actions` entry; whether to add one is the maintainer's call (2026-12-10).
